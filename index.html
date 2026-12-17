@@ -9,3 +9,187 @@
     <h1>JubbySellsHeat</h1>
   </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>JubbySellsHeat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#f5f5f5;font-family:Arial,sans-serif;padding-bottom:35px}
+header{padding:25px 18px;background:#1c1c1c;border-bottom:2px solid #e53935}
+h1{font-size:23px;letter-spacing:1px;margin:0;font-weight:900}
+h1 span{color:#e53935}
+header p{color:#aaa;font-size:11px;margin:7px 0 0}
+main{padding:16px;max-width:800px;margin:auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#202020;border:1px solid #353535;border-radius:13px;padding:16px;margin-bottom:10px}
+.card small{color:#aaa;text-transform:uppercase;font-size:10px}
+.card strong{display:block;font-size:23px;margin-top:8px}
+.green{color:#54d18b}
+h2{font-size:17px;margin:24px 0 12px}
+button{background:#e53935;color:white;border:0;border-radius:9px;padding:12px;font-weight:bold;cursor:pointer}
+.secondary{background:#333}
+input,select{width:100%;padding:12px;background:#151515;border:1px solid #444;border-radius:8px;color:white;margin:5px 0 12px;font-size:15px}
+label{font-size:12px;color:#bbb}
+.order{background:#202020;border:1px solid #393939;border-radius:12px;padding:14px;margin-bottom:10px}
+.order strong{font-size:15px}
+.order p{font-size:12px;color:#aaa;margin:7px 0}
+.actions{display:flex;gap:7px;margin-top:12px}
+.actions button{flex:1;font-size:11px;padding:10px 5px}
+nav{display:flex;gap:7px;margin:18px 0}
+nav button{flex:1;background:#292929}
+nav button.active{background:#e53935}
+.hidden{display:none}
+.form{background:#202020;padding:15px;border-radius:12px;margin-top:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>JUBBY<span>SELLS</span>HEAT</h1>
+<p>YOUR RESELLING COMMAND CENTER</p>
+</header>
+<main>
+<nav>
+<button class="active" onclick="tab('home',this)">Home</button>
+<button onclick="tab('orders',this)">Orders</button>
+<button onclick="tab('profit',this)">Profit</button>
+</nav>
+
+<section id="home">
+<div class="stats">
+<div class="card"><small>Total sales</small><strong id="sales">$0.00</strong></div>
+<div class="card"><small>Net profit</small><strong class="green" id="profitTotal">$0.00</strong></div>
+<div class="card"><small>Orders</small><strong id="count">0</strong></div>
+<div class="card"><small>Need shipping</small><strong id="pending">0</strong></div>
+</div>
+<h2>Marketplace sales</h2>
+<div class="stats">
+<div class="card">Depop<strong id="depop">$0</strong></div>
+<div class="card">Vinted<strong id="vinted">$0</strong></div>
+</div>
+<h2>Recent orders</h2>
+<div id="recent"></div>
+<button onclick="newOrder()">+ Add an order</button>
+</section>
+
+<section id="orders" class="hidden">
+<h2>All orders</h2>
+<button onclick="newOrder()">+ Add order</button>
+<input id="search" placeholder="Search orders..." oninput="render()">
+<select id="filter" onchange="render()">
+<option>All</option><option>Depop</option><option>Vinted</option>
+</select>
+<div id="list"></div>
+</section>
+
+<section id="profit" class="hidden">
+<h2>Profit breakdown</h2>
+<div class="card">Item costs<strong id="costs">$0</strong></div>
+<div class="card">Marketplace fees<strong id="fees">$0</strong></div>
+<div class="card">Shipping and other costs<strong id="expenses">$0</strong></div>
+<div class="card">Total net profit<strong class="green" id="net">$0</strong></div>
+<button onclick="backup()">Export order backup</button>
+</section>
+
+<div id="editor" class="form hidden">
+<h2 id="formTitle">New order</h2>
+<input id="editId" type="hidden">
+<label>Item description</label>
+<input id="item" placeholder="Vintage Harley Davidson tee">
+<label>Marketplace</label>
+<select id="market"><option>Depop</option><option>Vinted</option></select>
+<label>Sale price ($)</label>
+<input id="sale" type="number" step=".01" placeholder="40">
+<label>Item cost ($)</label>
+<input id="cost" type="number" step=".01" placeholder="5">
+<label>Marketplace fees ($)</label>
+<input id="fee" type="number" step=".01" value="0">
+<label>Shipping cost ($)</label>
+<input id="shipping" type="number" step=".01" value="0">
+<label>Other costs ($)</label>
+<input id="other" type="number" step=".01" value="0">
+<label>Order status</label>
+<select id="status"><option>To ship</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option><option>Refunded</option></select>
+<label>Order date</label>
+<input id="date" type="date">
+<label>Buyer username</label>
+<input id="buyer" placeholder="Optional">
+<label>Order ID</label>
+<input id="orderId" placeholder="Optional">
+<div class="actions">
+<button onclick="saveOrder()">Save order</button>
+<button class="secondary" onclick="closeEditor()">Cancel</button>
+</div>
+</div>
+</main>
+
+<script>
+let orders=JSON.parse(localStorage.getItem("jsh_orders")||"[]");
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Number(n||0).toFixed(2);
+const profit=o=>Number(o.sale)-Number(o.cost)-Number(o.fee)-Number(o.shipping)-Number(o.other);
+function persist(){localStorage.setItem("jsh_orders",JSON.stringify(orders))}
+function tab(name,button){
+["home","orders","profit"].forEach(x=>$(x).classList.toggle("hidden",x!==name));
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+button.classList.add("active");render();
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+let total=orders.reduce((a,o)=>a+Number(o.sale),0);
+let net=orders.reduce((a,o)=>a+profit(o),0);
+$("sales").textContent=money(total);
+$("profitTotal").textContent=money(net);
+$("count").textContent=orders.length;
+$("pending").textContent=orders.filter(o=>o.status==="To ship").length;
+$("depop").textContent=money(orders.filter(o=>o.market==="Depop").reduce((a,o)=>a+Number(o.sale),0));
+$("vinted").textContent=money(orders.filter(o=>o.market==="Vinted").reduce((a,o)=>a+Number(o.sale),0));
+$("costs").textContent=money(orders.reduce((a,o)=>a+Number(o.cost),0));
+$("fees").textContent=money(orders.reduce((a,o)=>a+Number(o.fee),0));
+$("expenses").textContent=money(orders.reduce((a,o)=>a+Number(o.shipping)+Number(o.other),0));
+$("net").textContent=money(net);
+let html=o=>`<div class="order"><strong>${esc(o.item)}</strong><p>${esc(o.market)} · ${esc(o.date)} · ${esc(o.status)}</p><p>Sale: ${money(o.sale)} | Profit: <span class="green">${money(profit(o))}</span></p><div class="actions"><button class="secondary" onclick="editOrder('${o.id}')">Edit</button><button onclick="advance('${o.id}')">Update status</button><button class="secondary" onclick="removeOrder('${o.id}')">Delete</button></div></div>`;
+let sorted=[...orders].reverse();
+$("recent").innerHTML=sorted.slice(0,3).map(html).join("")||'<div class="card">No orders yet. Add your first sale!</div>';
+let q=($("search").value||"").toLowerCase(),f=$("filter").value;
+$("list").innerHTML=sorted.filter(o=>(f==="All"||o.market===f)&&(o.item+" "+o.buyer+" "+o.orderId).toLowerCase().includes(q)).map(html).join("")||'<p style="color:#aaa">No matching orders.</p>';
+}
+function newOrder(){
+$("formTitle").textContent="New order";
+$("editId").value="";
+["item","sale","cost","fee","shipping","other","buyer","orderId"].forEach(x=>$(x).value=x==="fee"||x==="shipping"||x==="other"?"0":"");
+$("market").value="Depop";$("status").value="To ship";$("date").value=new Date().toISOString().slice(0,10);
+$("editor").classList.remove("hidden");window.scrollTo(0,document.body.scrollHeight);
+}
+function closeEditor(){$("editor").classList.add("hidden")}
+function saveOrder(){
+if(!$("item").value.trim()||$("sale").value===""){alert("Enter an item and sale price.");return}
+let id=$("editId").value||String(Date.now());
+let o={id,item:$("item").value,market:$("market").value,sale:+$("sale").value,cost:+$("cost").value||0,fee:+$("fee").value||0,shipping:+$("shipping").value||0,other:+$("other").value||0,status:$("status").value,date:$("date").value,buyer:$("buyer").value,orderId:$("orderId").value};
+let i=orders.findIndex(x=>x.id===id);if(i<0)orders.push(o);else orders[i]=o;
+persist();closeEditor();render();
+}
+function editOrder(id){
+let o=orders.find(x=>x.id===id);if(!o)return;
+newOrder();$("formTitle").textContent="Edit order";
+$("editId").value=o.id;
+Object.entries({item:"item",market:"market",sale:"sale",cost:"cost",fee:"fee",shipping:"shipping",other:"other",status:"status",date:"date",buyer:"buyer",orderId:"orderId"}).forEach(([a,b])=>$(a).value=o[b]??"");
+}
+function advance(id){
+let o=orders.find(x=>x.id===id);if(!o)return;
+o.status=({"To ship":"Shipped","Shipped":"Delivered","Delivered":"To ship"})[o.status]||"To ship";
+persist();render();
+}
+function removeOrder(id){if(confirm("Delete this order?")){orders=orders.filter(o=>o.id!==id);persist();render()}}
+function backup(){
+let blob=new Blob([JSON.stringify(orders,null,2)],{type:"application/json"});
+let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="JubbySellsHeat-backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+render();
+</script>
+</body>
+</html>
