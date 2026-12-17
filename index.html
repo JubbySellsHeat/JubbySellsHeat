@@ -70,7 +70,7 @@ nav button.active{background:#e53935}
 </div>
 <h2>Marketplace sales</h2>
 <div class="stats">
-<div class="card">Depop<strong id="depop">$0</strong></div>
+<div class="card">Depop<strong id="depop">$635.00</strong><small id="depopSales">34 sales</small></div>
 <div class="card">Vinted<strong id="vinted">$0</strong></div>
 </div>
 <h2>Recent orders</h2>
@@ -131,6 +131,8 @@ nav button.active{background:#e53935}
 
 <script>
 let orders=JSON.parse(localStorage.getItem("jsh_orders")||"[]");
+const depopSales=34;
+const depopEarnings=635;
 const $=id=>document.getElementById(id);
 const money=n=>"$"+Number(n||0).toFixed(2);
 const profit=o=>Number(o.sale)-Number(o.cost)-Number(o.fee)-Number(o.shipping)-Number(o.other);
@@ -148,7 +150,8 @@ $("sales").textContent=money(total);
 $("profitTotal").textContent=money(net);
 $("count").textContent=orders.length;
 $("pending").textContent=orders.filter(o=>o.status==="To ship").length;
-$("depop").textContent=money(orders.filter(o=>o.market==="Depop").reduce((a,o)=>a+Number(o.sale),0));
+$("depop").textContent=money(depopEarnings);
+$("depopSales").textContent=depopSales+" sales";
 $("vinted").textContent=money(orders.filter(o=>o.market==="Vinted").reduce((a,o)=>a+Number(o.sale),0));
 $("costs").textContent=money(orders.reduce((a,o)=>a+Number(o.cost),0));
 $("fees").textContent=money(orders.reduce((a,o)=>a+Number(o.fee),0));
