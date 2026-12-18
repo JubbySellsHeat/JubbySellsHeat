@@ -71,7 +71,7 @@ nav button.active{background:#e53935}
 <h2>Marketplace sales</h2>
 <div class="stats">
 <div class="card">Depop<strong id="depop">$885.00</strong><small id="depopSales">34 sales</small></div>
-<div class="card">Vinted<strong id="vinted">$0</strong></div>
+<div class="card">Vinted<strong id="vinted">$560.8</strong></div>
 </div>
 <h2>Recent orders</h2>
 <div id="recent"></div>
@@ -153,7 +153,7 @@ $("count").textContent=empty?46:orders.length;
 $("pending").textContent=orders.filter(o=>o.status==="To ship").length;
 $("depop").textContent=empty?"$885.00":money(depopEarnings);
 $("depopSales").textContent=depopSales+" sales";
-$("vinted").textContent=empty?"$560.80":money(orders.filter(o=>o.market==="Vinted").reduce((a,o)=>a+Number(o.sale),0));
+$("vinted").textContent=empty?"$560.8":money(orders.filter(o=>o.market==="Vinted").reduce((a,o)=>a+Number(o.sale),0));
 $("costs").textContent=money(orders.reduce((a,o)=>a+Number(o.cost),0));
 $("fees").textContent=money(orders.reduce((a,o)=>a+Number(o.fee),0));
 $("expenses").textContent=money(orders.reduce((a,o)=>a+Number(o.shipping)+Number(o.other),0));
