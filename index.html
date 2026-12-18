@@ -63,14 +63,14 @@ nav button.active{background:#e53935}
 
 <section id="home">
 <div class="stats">
-<div class="card"><small>Total sales</small><strong id="sales">$0.00</strong></div>
+<div class="card"><small>Total sales</small><strong id="sales">$1445.80</strong></div>
 <div class="card"><small>Net profit</small><strong class="green" id="profitTotal">$0.00</strong></div>
-<div class="card"><small>Orders</small><strong id="count">0</strong></div>
+<div class="card"><small>Orders</small><strong id="count">46</strong></div>
 <div class="card"><small>Need shipping</small><strong id="pending">0</strong></div>
 </div>
 <h2>Marketplace sales</h2>
 <div class="stats">
-<div class="card">Depop<strong id="depop">$635.00</strong><small id="depopSales">34 sales</small></div>
+<div class="card">Depop<strong id="depop">$885.00</strong><small id="depopSales">34 sales</small></div>
 <div class="card">Vinted<strong id="vinted">$0</strong></div>
 </div>
 <h2>Recent orders</h2>
@@ -132,7 +132,7 @@ nav button.active{background:#e53935}
 <script>
 let orders=JSON.parse(localStorage.getItem("jsh_orders")||"[]");
 const depopSales=34;
-const depopEarnings=635;
+const depopEarnings=885;
 const $=id=>document.getElementById(id);
 const money=n=>"$"+Number(n||0).toFixed(2);
 const profit=o=>Number(o.sale)-Number(o.cost)-Number(o.fee)-Number(o.shipping)-Number(o.other);
@@ -146,13 +146,14 @@ function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function render(){
 let total=orders.reduce((a,o)=>a+Number(o.sale),0);
 let net=orders.reduce((a,o)=>a+profit(o),0);
-$("sales").textContent=money(total);
+let empty=orders.length===0;
+$("sales").textContent=empty?"$1445.80":money(total);
 $("profitTotal").textContent=money(net);
-$("count").textContent=orders.length;
+$("count").textContent=empty?46:orders.length;
 $("pending").textContent=orders.filter(o=>o.status==="To ship").length;
-$("depop").textContent=money(depopEarnings);
+$("depop").textContent=empty?"$885.00":money(depopEarnings);
 $("depopSales").textContent=depopSales+" sales";
-$("vinted").textContent=money(orders.filter(o=>o.market==="Vinted").reduce((a,o)=>a+Number(o.sale),0));
+$("vinted").textContent=empty?"$560.80":money(orders.filter(o=>o.market==="Vinted").reduce((a,o)=>a+Number(o.sale),0));
 $("costs").textContent=money(orders.reduce((a,o)=>a+Number(o.cost),0));
 $("fees").textContent=money(orders.reduce((a,o)=>a+Number(o.fee),0));
 $("expenses").textContent=money(orders.reduce((a,o)=>a+Number(o.shipping)+Number(o.other),0));
